@@ -8,6 +8,8 @@ import org.bob.record.ApiResponse;
 import org.bob.record.CreateExpenseRequest;
 import org.bob.service.ExpenseService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.*;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -67,5 +69,41 @@ public class WebController {
         Expense expense =  expenseService.findById(id);
 
         return new ResponseEntity<>(expense, HttpStatus.OK);
+    }
+
+    @GetMapping("/expenses")
+    public ResponseEntity<PagedModel<ExpnseResponseDTO>> getExpenses(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "2") int size,
+        @RequestParam(defaultValue = "id") String sortBy,
+        @RequestParam(defaultValue = "asc") String sortDir
+    ){
+
+        Sort sort = sortDir.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+
+        Pageable pageable = PageRequest.of(page,size,sort);
+
+        // 1. 從 Service 取得 Page<Expense>
+        Page<Expense> expensePage = expenseService.getExpenses(pageable);
+
+        // 2. 轉換為 Page<ExpenseResponseDTO>
+        List<ExpnseResponseDTO> dtoContent = expensePage.getContent()
+                .stream()
+                .map(ExpnseResponseDTO::new)  // 使用您現有的建構子 ExpenseResponseDTO(Expense)
+                .toList();
+
+        Page<ExpnseResponseDTO> dtoPage = new PageImpl<>(
+                dtoContent,
+                pageable,
+                expensePage.getTotalElements()
+        );
+
+        // 3. 轉為穩定 JSON 結構（推薦）
+        PagedModel<ExpnseResponseDTO> pagedModel = new PagedModel<>(dtoPage);
+
+
+        return new ResponseEntity<>(pagedModel, HttpStatus.OK);
     }
 }

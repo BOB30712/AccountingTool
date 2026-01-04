@@ -4,6 +4,8 @@ import org.bob.dto.ExpnseResponseDTO;
 import org.bob.entity.Expense;
 import org.bob.repo.ExpenseRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,5 +54,13 @@ public class ExpenseService {
     public Expense findById(Long id){
         Optional<Expense> expense = expenseRepository.findById(id);
         return expense.orElseGet(expense::get);
+    }
+
+
+    @Transactional(readOnly = true)
+    public Page<Expense> getExpenses(Pageable pageable){
+
+        return expenseRepository.searchWithCriteria(null,null,pageable);
+        //return expenseRepository.findAlltoPage(pageable);
     }
 }

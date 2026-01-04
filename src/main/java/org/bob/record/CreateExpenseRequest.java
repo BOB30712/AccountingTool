@@ -8,7 +8,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public record CreateExpenseRequest(
-        @NotBlank String description,
+        @NotBlank(message = "描述不能為空")
+        String description,
         @Positive BigDecimal amount,
         @PastOrPresent LocalDate date,
         @NotBlank String category
