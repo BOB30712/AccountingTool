@@ -2,10 +2,12 @@ package org.bob.controller;
 
 
 import jakarta.validation.Valid;
+import org.bob.dto.CategoryTotalDTO;
 import org.bob.dto.ExpnseResponseDTO;
 import org.bob.entity.Expense;
 import org.bob.record.ApiResponse;
 import org.bob.record.CreateExpenseRequest;
+import org.bob.service.CategoryService;
 import org.bob.service.ExpenseService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;
@@ -25,6 +27,9 @@ public class WebController {
     @Autowired
     public ExpenseService expenseService;
 
+    @Autowired
+    public CategoryService categoryService;
+
     public record product(String name, BigDecimal amount){}
 
 
@@ -33,6 +38,21 @@ public class WebController {
         expenseService.create();
 
         return new ResponseEntity<>(new product("test",new BigDecimal("100.1")), HttpStatus.OK);
+    }
+
+    @GetMapping("/create/category")
+    public ResponseEntity<String> gen_category(){
+        categoryService.create();
+
+        return new ResponseEntity<>("sucess",HttpStatus.OK);
+    }
+
+    @GetMapping("/category/all")
+    public ResponseEntity<List<CategoryTotalDTO>> category_all(){
+//        List<CategoryTotalDTO> categoryTotalDTOS = categoryService.getCategoryTotals();
+        List<CategoryTotalDTO> categoryTotalDTOS = categoryService.getCategoryTotals_v2();
+
+        return new ResponseEntity<>(categoryTotalDTOS,HttpStatus.OK);
     }
 
 
